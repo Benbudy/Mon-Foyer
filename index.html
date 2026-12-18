@@ -461,6 +461,7 @@ input[type=date]{box-sizing:border-box;display:block;width:100%;max-width:100%;m
 .lt em{position:absolute;top:12px;right:12px;font-style:normal;font-size:12px;font-weight:700;background:var(--ac2);color:var(--ac);border-radius:10px;padding:1px 9px}
 .lsee{display:flex;align-items:center;gap:12px;width:100%;background:linear-gradient(160deg,var(--ac2),var(--card) 70%);border:1px solid var(--bd);border-radius:20px;padding:14px 16px;font:inherit;color:var(--tx);box-shadow:var(--sh);cursor:pointer;text-align:left;margin:12px 0 0}
 .lk{border-radius:20px;box-shadow:var(--sh);margin-top:10px}.lth{width:92px;height:68px;border-radius:14px;font-size:30px}.lka .t b{font-size:16px}
+.accb{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;border-bottom:1px solid var(--bd)!important;padding:16px 2px!important}.acc{margin-top:0}.accc{padding:8px 0 14px}
 </style>
 </head>
 <body>
@@ -514,7 +515,7 @@ var SUB=[
 {id:"cou_mes",par:"couture",i:"📏",n:"Mesures",ex:"",t:"nom",s:[],f:[]},
 {id:"cou_ref",par:"couture",i:"📌",n:"Aide-mémoire",ex:"",t:"nom",s:[],f:[]}
 ];
-var VER="1.47.0";
+var VER="1.47.1";
 var S=load(),tab="home",cat=null,q="",ord=false,openG={},newPh="",tmem=null,mtab="tailles",ordc=false,gp=null,gtab="offerts",jg=null,jp=null,stab="donnees",sacc={};
 (S.data.cadeaux||[]).forEach(function(x){if(x.fait&&!x.statut)x.statut="Acheté"});
 if(!S.zdone){S.zdone=1;Object.keys(S.minfo).forEach(function(k){if(k.trim().toLowerCase()==="zita")S.minfo[k].nc=1});save()}
@@ -744,7 +745,7 @@ function itemsHTML(){
   return ks.map(function(k){var op=s||(openG[c.id+"|"+k]===undefined?!!c.fixg:openG[c.id+"|"+k]);return'<div class="gh'+(op?" open":"")+'" data-a="tgg" data-v="'+esc(k)+'"><span><i class="cv">›</i>'+av(k,30)+esc(k)+'<em>'+G[k].length+'</em></span>'+(k!=="Autres"?'<button data-a="addg" data-v="'+esc(k)+'" aria-label="Ajouter">'+PLUS+'</button>':"")+'</div>'+(op?(G[k].length?wr(G[k]):'<div class="eg">Aucun élément — touchez + pour en ajouter.</div>'):"")}).join("");
 }
 function settingsHTML(){
-  var D=donneesHTML(),C=catsHTML();return'<div class="shd shs"><div style="display:flex;align-items:center;gap:10px"><button class="back" data-a="tab" data-v="home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Réglages</h1></div></div>'+accHTML("aff","Accueil","",C[0]+'<h2>Phrase d’accueil</h2>'+D.d_tag+'<h2>Apparence</h2>'+D.d_th)+C[1]+accHTML("p","Personnes",S.members.length+S.others.length,'<h2>Membres du foyer</h2>'+membersHTML()+'<h2>Autres groupes</h2>'+othersHTML())+accHTML("sv","Sauvegarde","",D.d_ie+'<h2>Tableur (CSV)</h2>'+D.d_csv+'<h2>Copier / coller</h2>'+D.d_cp)+accHTML("ap","Application","",D.d_app+'<h2>Zone sensible</h2>'+D.d_zs)+'<input type="file" id="mpf" accept="image/*" hidden><p class="ver">Mon foyer · version '+VER+'</p>';
+  var D=donneesHTML(),C=catsHTML();return'<div class="shd shs"><div style="display:flex;align-items:center;gap:10px"><button class="back" data-a="tab" data-v="home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Réglages</h1></div></div>'+D.d_app+accHTML("aff","Accueil","",C[0]+'<h2>Phrase d’accueil</h2>'+D.d_tag+'<h2>Apparence</h2>'+D.d_th)+C[1]+accHTML("p","Personnes",S.members.length+S.others.length,'<h2>Membres du foyer</h2>'+membersHTML()+'<h2>Autres groupes</h2>'+othersHTML())+accHTML("sv","Sauvegarde","",D.d_ie+'<h2>Tableur (CSV)</h2>'+D.d_csv+'<h2>Copier / coller</h2>'+D.d_cp+'<h2>Zone sensible</h2>'+D.d_zs)+'<input type="file" id="mpf" accept="image/*" hidden>';
 }
 function membersHTML(){var h="";
   h+=S.members.map(function(m,i){var mi=S.minfo[m]||{},g=mi.g||"";return'<div class="mrow"><button class="avb" data-a="mph2" data-v="'+i+'" title="Changer la photo">'+av(m,46)+'</button><b data-a="rnm" data-v="'+i+'" style="cursor:pointer" title="Renommer">'+esc(m)+' <span style="color:var(--mu);font-size:13px">✎</span></b><button class="mx" data-a="delm" data-v="'+i+'" title="Supprimer">×</button><div class="mr2"><select class="gsel" data-n="'+esc(m)+'"><option value="">Genre ?</option><option value="F"'+(g==="F"?" selected":"")+'>Fille / Femme</option><option value="M"'+(g==="M"?" selected":"")+'>Garçon / Homme</option></select><span class="dw"><input type="date" class="mb" data-n="'+esc(m)+'" value="'+esc(mi.b||"")+'" title="Anniversaire"><i class="dv'+(mi.b?"":" e")+'">'+dvt(mi.b)+'</i></span>'+(mi.p?'<button class="mx" data-a="mcr" data-v="'+i+'" title="Recadrer la photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg></button>':"")+'</div>'+(g==="F"?'<label class="mcy"><input type="checkbox" class="mcyc" data-n="'+esc(m)+'"'+(mi.nc?"":" checked")+'> Suivi des règles (Menstrues)</label>':"")+'</div>'}).join("")||'<p class="sub">Aucun membre pour le moment.</p>';

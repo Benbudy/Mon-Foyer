@@ -508,7 +508,7 @@ var SUB=[
 {id:"cou_mes",par:"couture",i:"📏",n:"Mesures",ex:"",t:"nom",s:[],f:[]},
 {id:"cou_ref",par:"couture",i:"📌",n:"Aide-mémoire",ex:"",t:"nom",s:[],f:[]}
 ];
-var VER="1.45.0";
+var VER="1.45.1";
 var S=load(),tab="home",cat=null,q="",ord=false,openG={},newPh="",tmem=null,mtab="tailles",ordc=false,gp=null,gtab="offerts",jg=null,jp=null,stab="donnees",sacc={};
 (S.data.cadeaux||[]).forEach(function(x){if(x.fait&&!x.statut)x.statut="Acheté"});
 if(!S.zdone){S.zdone=1;Object.keys(S.minfo).forEach(function(k){if(k.trim().toLowerCase()==="zita")S.minfo[k].nc=1});save()}
@@ -566,7 +566,12 @@ var SC={},TM={},lastKey=null,RESTORE=false,NK="monfoyer-nav";function nst(){try{
 function navKey(){return tab==="liens"?"liens":tab==="settings"?"settings|"+stab:cat?"c|"+cat+"|"+(tmem||"")+"|"+(gp||"")+"|"+(jg||"")+"|"+(jp||"")+"|"+(rcv||"")+"|"+(gsel||""):"home"}
 function navSave(){try{var s=nst();if(s)s.setItem(NK,JSON.stringify({tab:tab,cat:cat,tmem:tmem,mtab:mtab,gp:gp,gtab:gtab,jg:jg,jp:jp,gsel:gsel,rcv:rcv,stab:stab,lf:lf,lq:lq,lback:lback,tm:TM,sc:SC}))}catch(e){}}
 function navLoad(){try{var s=nst(),o=JSON.parse(s&&s.getItem(NK)||"null");if(!o)return;TM=o.tm||{};lf=o.lf||"all";lq=o.lq||"";lback=o.lback||null;tab=o.tab==="settings"?"settings":o.tab==="liens"?"liens":"home";cat=o.cat&&cof(o.cat)?o.cat:null;if(tab==="settings"||tab==="liens")cat=null;tmem=cat?o.tmem||null:null;mtab=o.mtab||"tailles";gp=cat?o.gp||null:null;gtab=o.gtab||"idees";jg=cat?o.jg||null:null;jp=cat?o.jp||null:null;gsel=cat?o.gsel||null:null;rcv=cat?o.rcv||null:null;stab=o.stab||"cats";SC=o.sc||{};RESTORE=true}catch(e){}}
-function render(){document.body.setAttribute("data-tg",S.tgrad?"1":"0");document.body.setAttribute("data-tc",(S.tcols&&S.tcols[cat])||2);
+var RF=0;
+function render(){try{render0();RF=0}catch(e){
+  try{var ss=nst();if(ss)ss.removeItem(NK)}catch(x){}
+  if(!RF){RF=1;tab="home";cat=null;tmem=null;gp=null;jg=null;jp=null;rcv=null;gsel=null;lastKey=null;try{render0();RF=0;return}catch(e2){e=e2}}
+  var m=$("#main");if(m)m.innerHTML='<div class="empty"><div class="i">⚠️</div><p><b>Un souci d’affichage</b><br>Vos données sont intactes.<br><small>'+esc(String(e&&e.message||e))+'</small></p><div class="row"><button class="btn" onclick="location.reload()">Recharger</button></div></div>'}}
+function render0(){document.body.setAttribute("data-tg",S.tgrad?"1":"0");document.body.setAttribute("data-tc",(S.tcols&&S.tcols[cat])||2);
   theme();
   var k=navKey();if(lastKey!==null){SC[lastKey]=$("#main").scrollTop}
   $("#t-home").className=tab==="home"?"on":"";$("#t-settings").className=tab==="settings"?"on":"";$("#t-liens").className=tab==="liens"?"on":"";

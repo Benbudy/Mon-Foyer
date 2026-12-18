@@ -464,6 +464,15 @@ input[type=date]{box-sizing:border-box;display:block;width:100%;max-width:100%;m
 .accb{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;border-bottom:1px solid var(--bd)!important;padding:16px 2px!important}.acc{margin-top:0}.accc{padding:8px 0 14px}
 .vrow{background:none!important;border:0!important;box-shadow:none!important;padding:18px 2px!important;margin-top:8px}
 input[data-mk="ms.date"]{border:0!important;background:transparent!important;box-shadow:none!important;padding:0 !important;font-weight:600}input[data-mk="ms.date"]:focus{outline:none}
+body[data-ts="p"] .grid .tile{aspect-ratio:auto!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;border-radius:0!important;overflow:visible!important;align-items:stretch!important;justify-content:flex-start!important;gap:7px!important;min-height:0!important;color:var(--tx)!important}
+body[data-ts="p"] .grid .tile::before{display:none!important}
+body[data-ts="p"] .grid .tile .i{position:relative!important;right:auto!important;bottom:auto!important;left:auto!important;top:auto!important;order:1;width:100%!important;height:auto!important;aspect-ratio:1/1.04;transform:none!important;filter:none!important;display:grid!important;place-items:center;font-size:clamp(44px,15vw,80px)!important;background:var(--card)!important;border-radius:20px!important;overflow:hidden!important;box-shadow:var(--sh)!important;margin:0!important}
+body[data-ts="p"] .grid.cols3 .tile .i{border-radius:16px!important;font-size:clamp(32px,10vw,52px)!important}
+body[data-ts="p"] .grid.cols4 .tile .i{border-radius:12px!important;font-size:clamp(24px,7.5vw,38px)!important}
+body[data-ts="p"] .grid .tile .i .cimg{width:100%;height:100%;border-radius:0;object-fit:cover;vertical-align:top}
+body[data-ts="p"] .grid .tile b{order:2;width:100%;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere;font-size:13px!important;font-weight:700!important;letter-spacing:0!important;line-height:1.2!important;color:var(--tx)!important;margin:0!important}
+body[data-ts="p"] .grid.cols3 .tile b{font-size:12px!important}body[data-ts="p"] .grid.cols4 .tile b{font-size:10.5px!important}
+body[data-ts="p"] .grid .tile small{display:none!important}
 </style>
 </head>
 <body>
@@ -517,7 +526,7 @@ var SUB=[
 {id:"cou_mes",par:"couture",i:"📏",n:"Mesures",ex:"",t:"nom",s:[],f:[]},
 {id:"cou_ref",par:"couture",i:"📌",n:"Aide-mémoire",ex:"",t:"nom",s:[],f:[]}
 ];
-var VER="1.47.3";
+var VER="1.48.0";
 var S=load(),tab="home",cat=null,q="",ord=false,openG={},newPh="",tmem=null,mtab="tailles",ordc=false,gp=null,gtab="offerts",jg=null,jp=null,stab="donnees",sacc={};
 (S.data.cadeaux||[]).forEach(function(x){if(x.fait&&!x.statut)x.statut="Acheté"});
 if(!S.zdone){S.zdone=1;Object.keys(S.minfo).forEach(function(k){if(k.trim().toLowerCase()==="zita")S.minfo[k].nc=1});save()}
@@ -580,7 +589,7 @@ function render(){try{render0();RF=0}catch(e){
   try{var ss=nst();if(ss)ss.removeItem(NK)}catch(x){}
   if(!RF){RF=1;tab="home";cat=null;tmem=null;gp=null;jg=null;jp=null;rcv=null;gsel=null;lastKey=null;try{render0();RF=0;return}catch(e2){e=e2}}
   var m=$("#main");if(m)m.innerHTML='<div class="empty"><div class="i">⚠️</div><p><b>Un souci d’affichage</b><br>Vos données sont intactes.<br><small>'+esc(String(e&&e.message||e))+'</small></p><div class="row"><button class="btn" onclick="location.reload()">Recharger</button></div></div>'}}
-function render0(){document.body.setAttribute("data-tg",S.tgrad?"1":"0");document.body.setAttribute("data-tc",(S.tcols&&S.tcols[cat])||2);
+function render0(){document.body.setAttribute("data-ts",S.tstyle==="p"?"p":"c");document.body.setAttribute("data-tg",S.tgrad?"1":"0");document.body.setAttribute("data-tc",(S.tcols&&S.tcols[cat])||2);
   theme();
   var k=navKey();if(lastKey!==null){SC[lastKey]=$("#main").scrollTop}
   $("#t-home").className=tab==="home"?"on":"";$("#t-settings").className=tab==="settings"?"on":"";$("#t-liens").className=tab==="liens"?"on":"";
@@ -756,7 +765,7 @@ function membersHTML(){var h="";
 }
 function isz(){var v=+S.isz;return v>=40&&v<=140?v:115}
 function catsHTML(){
-  var iz=isz(),h='<div class="tabs" style="margin:0 0 4px;padding:0">'+[2,3,4].map(function(k){return'<button class="tb'+((S.cols===3||S.cols===4?S.cols:2)===k?" on":"")+'" data-a="colsset" data-v="'+k+'">'+k+' colonnes</button>'}).join("")+'</div><div class="mcol" style="margin-top:10px"><span>Dégradé vert des tuiles</span>'+[[0,"Non"],[1,"Oui"]].map(function(o){return'<button class="gchip'+((S.tgrad?1:0)===o[0]?" on":"")+'" data-a="tgset" data-v="'+o[0]+'">'+o[1]+'</button>'}).join("")+'</div><div class="isz"><div class="isr"><b>Taille des images</b><span id="iszv">'+iz+' %</span></div><input type="range" id="isz" min="40" max="140" step="5" value="'+iz+'"><div class="isl"><span>Petites</span><span>Grandes</span></div></div>';var B='<p class="sub">Touchez un nom pour le renommer, ou un logo pour le remplacer par une photo. Changez l’ordre avec ▲ ▼. Retirez une catégorie de l’accueil (ses données sont conservées) ou supprimez celles que vous avez créées.</p>';
+  var iz=isz(),h='<div class="tabs" style="margin:0 0 4px;padding:0">'+[2,3,4].map(function(k){return'<button class="tb'+((S.cols===3||S.cols===4?S.cols:2)===k?" on":"")+'" data-a="colsset" data-v="'+k+'">'+k+' colonnes</button>'}).join("")+'</div><div class="mcol" style="margin-top:10px"><span>Dégradé vert des tuiles</span>'+[[0,"Non"],[1,"Oui"]].map(function(o){return'<button class="gchip'+((S.tgrad?1:0)===o[0]?" on":"")+'" data-a="tgset" data-v="'+o[0]+'">'+o[1]+'</button>'}).join("")+'</div><div class="mcol" style="margin-top:10px"><span>Style des tuiles</span>'+[["c","Cartes"],["p","Photos seules"]].map(function(o){return'<button class="gchip'+((S.tstyle==="p"?"p":"c")===o[0]?" on":"")+'" data-a="tsset" data-v="'+o[0]+'">'+o[1]+'</button>'}).join("")+'</div><div class="isz"><div class="isr"><b>Taille des images</b><span id="iszv">'+iz+' %</span></div><input type="range" id="isz" min="40" max="140" step="5" value="'+iz+'"><div class="isl"><span>Petites</span><span>Grandes</span></div></div>';var B='<p class="sub">Touchez un nom pour le renommer, ou un logo pour le remplacer par une photo. Changez l’ordre avec ▲ ▼. Retirez une catégorie de l’accueil (ses données sont conservées) ou supprimez celles que vous avez créées.</p>';
   CATS.forEach(function(c){var n=cnt(c);B+='<div class="mrow cr"><span class="ci" data-a="catlogo" data-v="'+c.id+'" title="Changer le logo" style="cursor:pointer">'+ic(c)+'</span><b data-a="rncat" data-v="'+c.id+'" style="cursor:pointer">'+esc(c.n)+' <span style="color:var(--mu);font-size:13px">✎</span><small class="sub" style="display:block;margin:0;font-weight:400">'+n+(n>1?" éléments":" élément")+'</small></b><span class="mvi"><button data-a="mv" data-v="'+c.id+'|-1" aria-label="Monter">▲</button><button data-a="mv" data-v="'+c.id+'|1" aria-label="Descendre">▼</button></span><button class="btn d sm" data-a="delc" data-v="'+c.id+'">'+(c.custom?"Supprimer":"Retirer")+'</button></div>'});
   B+='<h2>Tuiles fixes</h2>'+["liens","settings"].map(function(k){var c=PS[k];return'<div class="mrow cr"><span class="ci" data-a="catlogo" data-v="'+k+'" title="Changer le logo" style="cursor:pointer">'+ic(c)+'</span><b data-a="catlogo" data-v="'+k+'" style="cursor:pointer">'+c.n+' <span style="color:var(--mu);font-size:13px">✎ logo</span></b></div>'}).join("");
   if(S.hidden.length){B+='<h2>Catégories retirées</h2>';S.hidden.forEach(function(id){var b=BASE.filter(function(c){return c.id===id})[0];if(b)B+='<div class="mrow cr"><span class="ci">'+ic(b)+'</span><b>'+esc(b.n)+'</b><button class="btn g sm" data-a="restcat" data-v="'+id+'">↺ Restaurer</button></div>'})}
@@ -1212,6 +1221,7 @@ document.addEventListener("click",function(e){
   else if(a==="addrdv"){cat="rdv";openForm();var qr=document.querySelector('#sheet [data-k=quand]');if(qr&&v)qr.value=v+"T09:00"}
   else if(a==="rncat"){var rc0=CATS.filter(function(x){return x.id===v})[0];if(!rc0)return;rnId=v;$("#sheet").innerHTML='<h1 style="font-size:22px">Renommer la tuile</h1><label>Nouveau nom</label><input id="rnN" maxlength="30" value="'+esc(rc0.n)+'"><div class="row" style="flex-direction:column"><button class="btn" data-a="rnsave">Enregistrer</button>'+(S.names&&S.names[v]?'<button class="btn g" data-a="rnreset">Rétablir « '+esc(rc0.n0)+' »</button>':'')+'<button class="btn g" data-a="close">Annuler</button></div>';$("#modal").className="open";}
   else if(a==="rnsave"||a==="rnreset"){var rc1=CATS.filter(function(x){return x.id===rnId})[0];if(rc1){S.names=S.names||{};var nv=a==="rnsave"?$("#rnN").value.trim():"";if(!nv||nv===rc1.n0)delete S.names[rnId];else S.names[rnId]=nv;save();build()}closeForm();rr()}
+  else if(a==="tsset"){S.tstyle=v==="p"?"p":"c";save();rr()}
   else if(a==="tgset"){S.tgrad=+v===1;save();rr()}
   else if(a==="colsset"){S.cols=+v===3||+v===4?+v:2;save();rr()}
   else if(a==="cols"){S.cols=S.cols===3?4:S.cols===4?2:3;save();rr()}

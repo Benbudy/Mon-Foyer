@@ -514,7 +514,7 @@ var SUB=[
 {id:"cou_mes",par:"couture",i:"📏",n:"Mesures",ex:"",t:"nom",s:[],f:[]},
 {id:"cou_ref",par:"couture",i:"📌",n:"Aide-mémoire",ex:"",t:"nom",s:[],f:[]}
 ];
-var VER="1.46.0";
+var VER="1.47.0";
 var S=load(),tab="home",cat=null,q="",ord=false,openG={},newPh="",tmem=null,mtab="tailles",ordc=false,gp=null,gtab="offerts",jg=null,jp=null,stab="donnees",sacc={};
 (S.data.cadeaux||[]).forEach(function(x){if(x.fait&&!x.statut)x.statut="Acheté"});
 if(!S.zdone){S.zdone=1;Object.keys(S.minfo).forEach(function(k){if(k.trim().toLowerCase()==="zita")S.minfo[k].nc=1});save()}
@@ -675,29 +675,33 @@ function detHTML(c,x){var UN=["longueur","largeur","hauteur","epaisseur","profon
   if(c.id==="maison"){var hh=(x.hist||[]).slice().sort(function(a,b){return a.d<b.d?1:-1}),nx=hnext(x);
     h+='<h2>Historique</h2>'+(nx?'<p class="sub" style="margin:0 0 8px">Prochain rappel : '+fd(nx)+'</p>':"")+'<button class="btn g" data-a="hquick" data-v="'+x.id+'" style="margin-bottom:8px">↻ Fait aujourd’hui</button>'+(hh.length?hh.map(function(e){return'<div class="hrow"><span>'+fd(e.d)+'</span><div><b>'+esc(e.v||"")+'</b><i>'+esc(e.n||"")+'</i></div></div>'}).join(""):'<p class="sub">Aucune entrée pour l’instant.</p>')}
   return h+(c.id==="cadeaux"?'<button class="btn" data-a="redit" style="width:100%;margin-top:16px">Modifier</button>':"")+'</article>'}
-var lback=null,LT=[["rec","🍳","Recette"],["vid","▶️","Vidéo"],["lieu","📍","Lieu"],["idee","💡","Idée"],["art","📰","Article"],["autre","🔗","Autre"]],lf="all",lq="",LK=null;
-function ltype(k){return LT.filter(function(x){return x[0]===k})[0]||LT[5]}
+var lback=null,LT=[["rec","🍳","Recette"],["vid","▶️","Vidéo"],["couture","🧵","Couture"],["idee","💡","Idée"],["art","📰","Article"],["travaux","🛠️","Travaux"],["autre","🔗","Autre"]],PLN={rec:"Recettes",vid:"Vidéos",couture:"Couture",idee:"Idées",art:"Articles",travaux:"Travaux",autre:"Autres"},lf="all",lq="",lty="",LK=null;
+function ltype(k){return LT.filter(function(x){return x[0]===k})[0]||LT[LT.length-1]}
 function lhost(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}}
 function lfix(u){u=(u||"").trim();if(!u)return"";if(!/^[a-z][a-z0-9+.-]*:/i.test(u))u="https://"+u;return u}
-function lguess(u){var l=u.toLowerCase();if(/marmiton|750g|cuisineaz|cookpad|ptitchef|recette|recipe/.test(l))return"rec";if(/maps\.|goo\.gl\/maps|waze|openstreetmap|booking\.|tripadvisor|airbnb|lafourchette|thefork/.test(l))return"lieu";if(/youtube|youtu\.be|tiktok|vimeo|dailymotion|instagram\.com\/(reel|tv)|facebook\.com\/(watch|reel)/.test(l))return"vid";if(/pinterest/.test(l))return"idee";return"autre"}
+function lguess(u){var l=u.toLowerCase();if(/marmiton|750g|cuisineaz|cookpad|ptitchef|recette|recipe/.test(l))return"rec";if(/maps\.|goo\.gl\/maps|waze|openstreetmap|booking\.|tripadvisor|airbnb|lafourchette|thefork/.test(l))return"autre";if(/youtube|youtu\.be|tiktok|vimeo|dailymotion|instagram\.com\/(reel|tv)|facebook\.com\/(watch|reel)/.test(l))return"vid";if(/pinterest/.test(l))return"idee";return"autre"}
 function lytid(u){var m=/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/.exec(u||"");return m?m[1]:""}
 function ltitle(u){try{var p=new URL(u).pathname.split("/").filter(Boolean).pop()||"";p=decodeURIComponent(p).replace(/\.\w{2,4}$/,"").replace(/[-_+]+/g," ").trim();if(p.length>6&&!/^\d+$/.test(p)&&!lytid(u))return p.charAt(0).toUpperCase()+p.slice(1)}catch(e){}return lhost(u)}
 function lkCard(x,showCat){var T=ltype(x.ty),y=lytid(x.url),c=x.cat&&cof(x.cat);return'<div class="lk'+(x.v?" vu":"")+'"><a class="lka" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer"><span class="lth">'+T[1]+(y?'<img loading="lazy" src="https://i.ytimg.com/vi/'+y+'/mqdefault.jpg" alt="" onerror="this.remove()">':"")+'</span><div class="t"><b>'+esc(x.t||lhost(x.url))+'</b><span>'+T[2]+' · '+esc(lhost(x.url))+(showCat&&c?' · '+(c.i||"")+' '+esc(c.n):"")+'</span>'+(x.n?'<em>'+esc(x.n)+'</em>':"")+'</div></a><div class="lac"><button data-a="lvu" data-v="'+x.id+'" class="'+(x.v?"on":"")+'" aria-label="Marquer comme vu">✓</button><button data-a="ledit" data-v="'+x.id+'" aria-label="Modifier">✎</button></div></div>'}
-function lkFiltered(){var s=lq.trim().toLowerCase();return(S.links||[]).slice().reverse().sort(function(a,b){return(b.d||"")>(a.d||"")?1:(b.d||"")<(a.d||"")?-1:0}).filter(function(x){if(lf==="todo"&&x.v)return false;if(lf.indexOf("t:")===0&&x.ty!==lf.slice(2))return false;if(lf.indexOf("c:")===0&&x.cat!==lf.slice(2))return false;return!s||((x.t||"")+" "+x.url+" "+(x.n||"")).toLowerCase().indexOf(s)>-1})}
+function lkFiltered(){var s=lq.trim().toLowerCase();return(S.links||[]).slice().reverse().sort(function(a,b){return(b.d||"")>(a.d||"")?1:(b.d||"")<(a.d||"")?-1:0}).filter(function(x){if(lf==="todo"&&x.v)return false;if(lf.indexOf("t:")===0&&x.ty!==lf.slice(2))return false;if(lf.indexOf("c:")===0){var cc0=lf.slice(2);if(cc0==="-"?!!x.cat:x.cat!==cc0)return false;if(lty&&x.ty!==lty)return false}return!s||((x.t||"")+" "+x.url+" "+(x.n||"")).toLowerCase().indexOf(s)>-1})}
 function lkList(){var L=lkFiltered();return L.length?L.map(function(x){return lkCard(x,true)}).join(""):'<p class="sub" style="text-align:center;margin:30px 0">'+((S.links||[]).length?"Aucun lien ne correspond.":"Aucun lien enregistré. Touchez + pour garder le lien d’une vidéo de recette, d’une idée de sortie ou d’un lieu à tester.")+'</p>'}
 function lkBody(){var A=S.links||[],q0=lq.trim();
   if(lf==="all"&&!q0){
-    if(!A.length)return'<div class="empty"><div class="i">🔖</div><p>Gardez ici les liens qui vous plaisent : recettes, vidéos, lieux à tester, idées de sortie.</p><div class="row"><button class="btn" data-a="ladd">+ Ajouter un lien</button></div></div>';
+    if(!A.length)return'<div class="empty"><div class="i">'+ic(PS.liens)+'</div><p>Gardez ici les liens qui vous plaisent : recettes, vidéos, idées, tutos de couture ou de travaux.</p><div class="row"><button class="btn" data-a="ladd">+ Ajouter un lien</button></div></div>';
     var td=A.filter(function(x){return!x.v}).length,h=td?'<button class="lsee" data-a="lf" data-v="todo"><span style="font-size:28px">👀</span><div><b>À voir</b><br><span class="sub" style="margin:0">'+td+(td>1?" liens en attente":" lien en attente")+'</span></div></button>':"";
-    h+='<div class="lgrid">'+LT.map(function(T){var n=A.filter(function(x){return x.ty===T[0]}).length;return'<button class="lt" data-a="lf" data-v="t:'+T[0]+'"><span class="li">'+T[1]+'</span>'+(n?'<em>'+n+'</em>':"")+'<b>'+T[2]+(T[0]==="lieu"||T[0]==="art"||T[0]==="rec"||T[0]==="vid"||T[0]==="idee"?"s":"")+'</b></button>'}).join("")+'</div>';
-    var cc=CATS.filter(function(c){return!c.par&&A.some(function(x){return x.cat===c.id})});
-    if(cc.length)h+='<h2>Par tuile</h2><div class="gch">'+cc.map(function(c){return'<button class="gchip" data-a="lf" data-v="c:'+c.id+'">'+ic(c)+' '+esc(c.n)+' '+A.filter(function(x){return x.cat===c.id}).length+'</button>'}).join("")+'</div>';
+    var cc=CATS.filter(function(c){return!c.par&&A.some(function(x){return x.cat===c.id})}),no=A.filter(function(x){return!x.cat||!cof(x.cat)||cof(x.cat).par}).length;
+    h+='<div class="lgrid">'+cc.map(function(c){return'<button class="lt" data-a="lf" data-v="c:'+c.id+'"><span class="li">'+ic(c)+'</span><em>'+A.filter(function(x){return x.cat===c.id}).length+'</em><b>'+esc(c.n)+'</b></button>'}).join("")+(no?'<button class="lt" data-a="lf" data-v="c:-"><span class="li">🔗</span><em>'+no+'</em><b>Sans tuile</b></button>':"")+'</div>';
+    var tc=LT.filter(function(T){return A.some(function(x){return x.ty===T[0]})});
+    if(tc.length)h+='<h2>Par type</h2><div class="gch">'+tc.map(function(T){return'<button class="gchip" data-a="lf" data-v="t:'+T[0]+'">'+T[1]+' '+PLN[T[0]]+' '+A.filter(function(x){return x.ty===T[0]}).length+'</button>'}).join("")+'</div>';
     return h}
-  return lkList()}
-function ltitle2(){if(lf==="todo")return"👀 À voir";if(lf.indexOf("t:")===0){var T=ltype(lf.slice(2));return T[1]+" "+T[2]+(["lieu","art","rec","vid","idee"].indexOf(T[0])>-1?"s":"")}if(lf.indexOf("c:")===0){var c=cof(lf.slice(2));return c?ic(c)+" "+esc(c.n):"Liens"}return"🔖 Liens"}
-function liensHTML(){var A=S.links||[];if(lf!=="all"&&lf!=="todo"&&!A.some(function(x){return lf.indexOf("t:")===0?x.ty===lf.slice(2):x.cat===lf.slice(2)})&&lf.indexOf("t:")!==0)lf="all";
-  var bk=lf!=="all"?"lall":lback?"lbackcat":"tab";
-  return'<div class="top"><button class="back" data-a="'+bk+'" data-v="home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>'+ltitle2()+'</h1><button class="btn" data-a="ladd" data-v="'+(lf.indexOf("c:")===0?lf.slice(2):"")+'" aria-label="Ajouter">'+PLUS+'</button></div><input id="lq" type="search" placeholder="Rechercher un lien…" value="'+esc(lq)+'"><div id="llist">'+lkBody()+'</div>'}
+  var h2="";
+  if(lf.indexOf("c:")===0&&!q0){var B=A.filter(function(x){var c0=lf.slice(2);return c0==="-"?!x.cat||!cof(x.cat)||cof(x.cat).par:x.cat===c0}),ts=LT.filter(function(T){return B.some(function(x){return x.ty===T[0]})});
+    if(ts.length>1)h2='<div class="gch"><button class="gchip'+(lty?"":" on")+'" data-a="lty" data-v="">Tous</button>'+ts.map(function(T){return'<button class="gchip'+(lty===T[0]?" on":"")+'" data-a="lty" data-v="'+T[0]+'">'+T[1]+' '+PLN[T[0]]+'</button>'}).join("")+'</div>'}
+  return h2+lkList()}
+function ltitle2(){if(lf==="todo")return"👀 À voir";if(lf.indexOf("t:")===0){var T=ltype(lf.slice(2));return T[1]+" "+PLN[T[0]]}if(lf.indexOf("c:")===0){if(lf==="c:-")return"🔗 Sans tuile";var c=cof(lf.slice(2));return c?ic(c)+" "+esc(c.n):"Liens"}return ic(PS.liens)+" Liens"}
+function liensHTML(){var A=S.links||[];
+  var bk=lback&&lf==="c:"+lback?"lbackcat":lf!=="all"?"lall":lback?"lbackcat":"tab";
+  return'<div class="top"><button class="back" data-a="'+bk+'" data-v="home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>'+ltitle2()+'</h1><button class="btn" data-a="ladd" data-v="'+(lf.indexOf("c:")===0&&lf!=="c:-"?lf.slice(2):"")+'" aria-label="Ajouter">'+PLUS+'</button></div><input id="lq" type="search" placeholder="Rechercher un lien…" value="'+esc(lq)+'"><div id="llist">'+lkBody()+'</div>'}
 function lkBlock(cid){var n=(S.links||[]).filter(function(x){return x.cat===cid}).length;if(!n)return"";return'<div class="ig" style="margin-top:14px"><div class="item" data-a="lkopen" data-v="'+cid+'" style="--h:48"><span style="font-size:28px;line-height:1">🔖</span><div class="t"><b>Liens enregistrés</b><span>'+n+(n>1?" liens":" lien")+'</span></div></div></div>'}
 function lkForm(id,cid){var x=id?(S.links||[]).filter(function(l){return l.id===id})[0]:null;LK=x?x.id:null;
   var opts=LT.map(function(T){return'<option value="'+T[0]+'"'+((x?x.ty:"autre")===T[0]?" selected":"")+'>'+T[1]+' '+T[2]+'</option>'}).join(""),co='<option value="">— Aucune tuile —</option>'+CATS.filter(function(c){return!c.par}).map(function(c){return'<option value="'+c.id+'"'+((x?x.cat:cid)===c.id?" selected":"")+'>'+(c.i||"")+' '+esc(c.n)+'</option>'}).join("");
@@ -1167,8 +1171,9 @@ document.addEventListener("click",function(e){
   if(a==="lbackcat"){tab="home";cat=lback;lback=null;lf="all";render();return}
   if(a==="ladd"){lkForm(null,v||"");return}
   if(a==="ledit"){lkForm(v);return}
-  if(a==="lf"){lf=v;lq="";rr();return}
-  if(a==="lall"){lf="all";lq="";rr();return}
+  if(a==="lf"){lf=v;lq="";lty="";rr();return}
+  if(a==="lty"){lty=v;rr();return}
+  if(a==="lall"){lf="all";lq="";lty="";rr();return}
   if(a==="lvu"){var lx=(S.links||[]).filter(function(l){return l.id===v})[0];if(lx){lx.v=lx.v?"":"1";save();rr()}return}
   if(a==="lpaste"){try{navigator.clipboard.readText().then(function(tx){var m=/https?:\/\/\S+/.exec(tx||"");$("#lu").value=m?m[0]:(tx||"").trim();lauto()},function(){alert("Collez le lien dans le champ : appui long, puis Coller.")})}catch(x){alert("Collez le lien dans le champ : appui long, puis Coller.")}return}
   if(a==="lsave"){var u=lfix($("#lu").value);if(!u){$("#lu").focus();return}S.links=S.links||[];var o=LK&&S.links.filter(function(l){return l.id===LK})[0];if(!o){o={id:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:new Date().toISOString().slice(0,10)};S.links.push(o)}o.url=u;o.t=$("#lt").value.trim()||ltitle(u);o.ty=$("#ly").value;o.cat=$("#lc").value;o.n=$("#ln").value.trim();save();closeForm();render();return}

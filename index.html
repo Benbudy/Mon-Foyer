@@ -526,7 +526,7 @@ var SUB=[
 {id:"cou_mes",par:"couture",i:"📏",n:"Mesures",ex:"",t:"nom",s:[],f:[]},
 {id:"cou_ref",par:"couture",i:"📌",n:"Aide-mémoire",ex:"",t:"nom",s:[],f:[]}
 ];
-var VER="1.48.0";
+var VER="1.48.1";
 var S=load(),tab="home",cat=null,q="",ord=false,openG={},newPh="",tmem=null,mtab="tailles",ordc=false,gp=null,gtab="offerts",jg=null,jp=null,stab="donnees",sacc={};
 (S.data.cadeaux||[]).forEach(function(x){if(x.fait&&!x.statut)x.statut="Acheté"});
 if(!S.zdone){S.zdone=1;Object.keys(S.minfo).forEach(function(k){if(k.trim().toLowerCase()==="zita")S.minfo[k].nc=1});save()}
@@ -682,6 +682,7 @@ function detHTML(c,x){var UN=["longueur","largeur","hauteur","epaisseur","profon
   var rows="";c.f.forEach(function(f){var k=f[0],ty=f[2],v=x[k];if(k===c.t||k===c.g||ty==="photo"||ty==="hist"||k==="unite"||!v||(k==="annee"&&x.quand))return;
     var t=ty==="date"?fd(v):ty==="apd"?fd(v):ty==="chk"?"Oui":UN.indexOf(k)>-1?v+(x.unite?" "+x.unite:""):v;
     if(c.id==="cadeaux"&&k==="prix"){rows+='<div class="dr"><span>Prix</span><button class="btn g sm" data-a="showprix" data-v="'+esc(v)+'">Afficher le prix</button></div>';return}
+    if(c.custom&&k==="note"){rows+='<div class="dr"><b class="pre" style="width:100%">'+esc(t)+'</b></div>';return}
     rows+='<div class="dr"><span>'+esc(k==="annee"?"Année":f[1])+'</span><b'+(ty==="area"?' class="pre"':"")+'>'+esc(t)+'</b></div>'});
   h+=rows?'<div class="dcard">'+rows+'</div>':'<p class="sub">Aucun détail renseigné. Touchez « Modifier » pour compléter.</p>';
   if(c.id==="maison"){var hh=(x.hist||[]).slice().sort(function(a,b){return a.d<b.d?1:-1}),nx=hnext(x);
@@ -766,9 +767,9 @@ function membersHTML(){var h="";
 function isz(){var v=+S.isz;return v>=40&&v<=140?v:115}
 function catsHTML(){
   var iz=isz(),h='<div class="tabs" style="margin:0 0 4px;padding:0">'+[2,3,4].map(function(k){return'<button class="tb'+((S.cols===3||S.cols===4?S.cols:2)===k?" on":"")+'" data-a="colsset" data-v="'+k+'">'+k+' colonnes</button>'}).join("")+'</div><div class="mcol" style="margin-top:10px"><span>Dégradé vert des tuiles</span>'+[[0,"Non"],[1,"Oui"]].map(function(o){return'<button class="gchip'+((S.tgrad?1:0)===o[0]?" on":"")+'" data-a="tgset" data-v="'+o[0]+'">'+o[1]+'</button>'}).join("")+'</div><div class="mcol" style="margin-top:10px"><span>Style des tuiles</span>'+[["c","Cartes"],["p","Photos seules"]].map(function(o){return'<button class="gchip'+((S.tstyle==="p"?"p":"c")===o[0]?" on":"")+'" data-a="tsset" data-v="'+o[0]+'">'+o[1]+'</button>'}).join("")+'</div><div class="isz"><div class="isr"><b>Taille des images</b><span id="iszv">'+iz+' %</span></div><input type="range" id="isz" min="40" max="140" step="5" value="'+iz+'"><div class="isl"><span>Petites</span><span>Grandes</span></div></div>';var B='<p class="sub">Touchez un nom pour le renommer, ou un logo pour le remplacer par une photo. Changez l’ordre avec ▲ ▼. Retirez une catégorie de l’accueil (ses données sont conservées) ou supprimez celles que vous avez créées.</p>';
-  CATS.forEach(function(c){var n=cnt(c);B+='<div class="mrow cr"><span class="ci" data-a="catlogo" data-v="'+c.id+'" title="Changer le logo" style="cursor:pointer">'+ic(c)+'</span><b data-a="rncat" data-v="'+c.id+'" style="cursor:pointer">'+esc(c.n)+' <span style="color:var(--mu);font-size:13px">✎</span><small class="sub" style="display:block;margin:0;font-weight:400">'+n+(n>1?" éléments":" élément")+'</small></b><span class="mvi"><button data-a="mv" data-v="'+c.id+'|-1" aria-label="Monter">▲</button><button data-a="mv" data-v="'+c.id+'|1" aria-label="Descendre">▼</button></span><button class="btn d sm" data-a="delc" data-v="'+c.id+'">'+(c.custom?"Supprimer":"Retirer")+'</button></div>'});
+  CATS.forEach(function(c){var n=cnt(c);B+='<div class="mrow cr"><span class="ci" data-a="catlogo" data-v="'+c.id+'" title="Changer le logo" style="cursor:pointer">'+ic(c)+'</span><b data-a="rncat" data-v="'+c.id+'" style="cursor:pointer">'+esc(c.n)+' <span style="color:var(--mu);font-size:13px">✎</span><small class="sub" style="display:block;margin:0;font-weight:400">'+n+(n>1?" éléments":" élément")+'</small></b><span class="mvi"><button data-a="mv" data-v="'+c.id+'|-1" aria-label="Monter">▲</button><button data-a="mv" data-v="'+c.id+'|1" aria-label="Descendre">▼</button></span><button class="btn d sm" data-a="delc" data-v="'+c.id+'">'+"Retirer"+'</button></div>'});
   B+='<h2>Tuiles fixes</h2>'+["liens","settings"].map(function(k){var c=PS[k];return'<div class="mrow cr"><span class="ci" data-a="catlogo" data-v="'+k+'" title="Changer le logo" style="cursor:pointer">'+ic(c)+'</span><b data-a="catlogo" data-v="'+k+'" style="cursor:pointer">'+c.n+' <span style="color:var(--mu);font-size:13px">✎ logo</span></b></div>'}).join("");
-  if(S.hidden.length){B+='<h2>Catégories retirées</h2>';S.hidden.forEach(function(id){var b=BASE.filter(function(c){return c.id===id})[0];if(b)B+='<div class="mrow cr"><span class="ci">'+ic(b)+'</span><b>'+esc(b.n)+'</b><button class="btn g sm" data-a="restcat" data-v="'+id+'">↺ Restaurer</button></div>'})}
+  if(S.hidden.length){B+='<h2>Catégories retirées</h2>';S.hidden.forEach(function(id){var b=BASE.filter(function(c){return c.id===id})[0]||S.cats.filter(function(c){return c.id===id})[0];if(b)B+='<div class="mrow cr"><span class="ci">'+ic(b)+'</span><b>'+esc(b.n)+'</b><button class="btn g sm" data-a="restcat" data-v="'+id+'">↺ Restaurer</button></div>'})}
   return [h,accHTML("c","Catégories de l’accueil",CATS.length,B+'<div class="row" style="margin-top:14px"><button class="btn" data-a="newcat">+ Nouvelle catégorie</button></div>')]}
 function donneesHTML(){var h="",D={};
   function A(k,t,b){D[k]=b}
@@ -802,7 +803,7 @@ function remHTML(){var R=rem();REM=R;if(!R.length)return"";var all=S.remAll,sh=a
 var PS={liens:{id:"liens",i:"🔖",n:"Liens"},settings:{id:"settings",i:"⚙️",n:"Réglages"}};
 function ic(c){var u=S.catimg&&S.catimg[c.id];return u?'<img class="cimg" src="'+u+'" alt="">':(c.h||c.i)}
 function mk(c){var f=[["nom","Nom","text"]];if(c.g)f.push(["grp","Rubrique","text"]);f.push(["detail","Détail","text"],["note","Notes","area"],["photo","Photo","photo"]);if(c.chk)f.push(["fait","Fait","chk"]);return{id:c.id,i:c.i,n:c.n,ex:"Ajoutez vos éléments avec le bouton +",chk:c.chk?1:0,t:"nom",s:["detail"],g:c.g?"grp":undefined,f:f,custom:1}}
-function build(){S.names=S.names||{};BASE.forEach(function(c){if(c.n0===undefined)c.n0=c.n});CATS.length=0;BASE.forEach(function(c){if(S.hidden.indexOf(c.id)<0)CATS.push(c)});S.cats.forEach(function(c){CATS.push(mk(c))});CATS.forEach(function(c){if(c.n0===undefined)c.n0=c.n;c.n=S.names[c.id]||c.n0});var o=S.order||[];CATS.sort(function(a,b){var i=o.indexOf(a.id),j=o.indexOf(b.id);return(i<0?999:i)-(j<0?999:j)})}
+function build(){S.names=S.names||{};BASE.forEach(function(c){if(c.n0===undefined)c.n0=c.n});CATS.length=0;BASE.forEach(function(c){if(S.hidden.indexOf(c.id)<0)CATS.push(c)});S.cats.forEach(function(c){if(S.hidden.indexOf(c.id)<0)CATS.push(mk(c))});CATS.forEach(function(c){if(c.n0===undefined)c.n0=c.n;c.n=S.names[c.id]||c.n0});var o=S.order||[];CATS.sort(function(a,b){var i=o.indexOf(a.id),j=o.indexOf(b.id);return(i<0?999:i)-(j<0?999:j)})}
 function hix(c){var i=BASE.findIndex(function(b){return b.id===c.id});if(i<0)i=BASE.length+S.cats.findIndex(function(b){return b.id===c.id});return i}
 function openCat(){$("#sheet").innerHTML='<h1 style="font-size:22px">Nouvelle catégorie</h1><label>Icône (un emoji)</label><input id="ncI" value="📦" maxlength="8"><label>Nom</label><input id="ncN" placeholder="Ex. Jouets, Outils, Jardin…"><label>Cases à cocher</label><select id="ncC"><option value="0">Non</option><option value="1">Oui (liste à faire)</option></select><label>Rubriques</label><select id="ncG"><option value="1">Oui (regrouper les éléments)</option><option value="0">Non</option></select><div class="row"><button class="btn g" data-a="close">Annuler</button><button class="btn" data-a="savecat">Créer</button></div>';$("#modal").className="open"}
 function dl(n,t,m){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;document.body.appendChild(a);a.click();a.remove()}
@@ -1228,7 +1229,7 @@ document.addEventListener("click",function(e){
   else if(a==="ctab"){cat=v;q="";ordc=false;render()}
   else if(a==="cmes"){if(!cof("tailles")){alert("La tuile Vêtements est retirée : restaurez-la dans Réglages pour modifier les mesures.");return}cat="tailles";tmem=v;mtab="mens";ordc=false;render()}
   else if(a==="gomembers"){tab="settings";stab="cats";sacc.p=1;cat=null;tmem=null;gp=null;render()}
-  else if(a==="delc"){var c1=cof(v);if(c1&&confirm(c1.custom?"Supprimer « "+c1.n+" » et tout son contenu ?":"Retirer « "+c1.n+" » de l’accueil ? Ses données sont conservées, vous pourrez la restaurer ici.")){if(c1.custom){S.cats=S.cats.filter(function(x){return x.id!==c1.id});delete S.data[c1.id]}else S.hidden.push(c1.id);save();build();rr()}}
+  else if(a==="delc"){var c1=cof(v);if(c1&&confirm("Retirer « "+c1.n+" » de l’accueil ? Ses données sont conservées, vous pourrez la restaurer ici.")){S.hidden.push(c1.id);save();build();rr()}}
   else if(a==="view"){var cv=vw(cat,dv(cat));S.views[cat]=cv==="grid"?"list":"grid";gsel=null;save();rr()}
   else if(a==="tcol"){S.tcols=S.tcols||{};S.tcols[cat]=+v;save();rr()}
   else if(a==="menu"){$("#sheet").innerHTML=menuHTML();$("#modal").className="open"}
@@ -1298,7 +1299,7 @@ document.addEventListener("click",function(e){
   else if(a==="addg")openForm(null,v);
   else if(a==="newcat")openCat();
   else if(a==="savecat"){var nn=$("#ncN").value.trim();if(!nn){alert("Merci de donner un nom.");return}S.cats.push({id:"c"+Date.now(),i:$("#ncI").value.trim()||"📦",n:nn,chk:$("#ncC").value==="1",g:$("#ncG").value==="1"});save();build();closeForm();render()}
-  else if(a==="delcat"){var c0=cof(cat);if(confirm(c0.custom?"Supprimer « "+c0.n+" » et tout son contenu ?":"Retirer « "+c0.n+" » de l’accueil ? Vous pourrez la restaurer dans Réglages.")){if(c0.custom){S.cats=S.cats.filter(function(x){return x.id!==c0.id});delete S.data[c0.id]}else S.hidden.push(c0.id);save();build();cat=null;render()}}
+  else if(a==="delcat"){var c0=cof(cat);if(confirm("Retirer « "+c0.n+" » de l’accueil ? Vous pourrez la restaurer dans Réglages.")){S.hidden.push(c0.id);save();build();cat=null;render()}}
   else if(a==="restcat"){S.hidden=S.hidden.filter(function(x){return x!==v});save();build();render()}
   else if(a==="edit"){if(hasDet(cat)&&!ordc){rcv=v;render()}else openForm(v)}
   else if(a==="redit")openForm(rcv);

@@ -473,7 +473,7 @@ body[data-ts="p"] .grid .tile .i .cimg{width:100%;height:100%;border-radius:0;ob
 body[data-ts="p"] .grid .tile b{order:2;width:100%;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere;font-size:13px!important;font-weight:700!important;letter-spacing:0!important;line-height:1.2!important;color:var(--tx)!important;margin:0!important}
 body[data-ts="p"] .grid.cols3 .tile b{font-size:12px!important}body[data-ts="p"] .grid.cols4 .tile b{font-size:10.5px!important}
 body[data-ts="p"] .grid .tile small{display:none!important}
-</style>
+.rte{min-height:44px;padding:12px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--card);font:inherit;font-size:16px;white-space:pre-wrap;outline:0;-webkit-user-select:text;user-select:text}.rte:focus{border-color:var(--ac)}</style>
 </head>
 <body>
 <div id="main"></div>
@@ -526,7 +526,7 @@ var SUB=[
 {id:"cou_mes",par:"couture",i:"📏",n:"Mesures",ex:"",t:"nom",s:[],f:[]},
 {id:"cou_ref",par:"couture",i:"📌",n:"Aide-mémoire",ex:"",t:"nom",s:[],f:[]}
 ];
-var VER="1.48.2";
+var VER="1.48.3";
 var S=load(),tab="home",cat=null,q="",ord=false,openG={},newPh="",tmem=null,mtab="tailles",ordc=false,gp=null,gtab="offerts",jg=null,jp=null,stab="donnees",sacc={};
 (S.data.cadeaux||[]).forEach(function(x){if(x.fait&&!x.statut)x.statut="Acheté"});
 if(!S.zdone){S.zdone=1;Object.keys(S.minfo).forEach(function(k){if(k.trim().toLowerCase()==="zita")S.minfo[k].nc=1});save()}
@@ -572,6 +572,8 @@ var PENDLS=true;
 function save(){S._t=Date.now();var s;try{s=JSON.stringify(S)}catch(e){return}var ls=true;try{localStorage.setItem(K,s)}catch(e){ls=false}PEND=s;PENDLS=ls;clearTimeout(idbTimer);idbTimer=setTimeout(flushDB,120)}
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){clearTimeout(idbTimer);flushDB()}});window.addEventListener("pagehide",function(){clearTimeout(idbTimer);flushDB()});
 function $(s){return document.querySelector(s)}
+function t2r(t){return esc(t||"").replace(/\*\*([^*]+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
+function r2t(el){var o="";el.childNodes.forEach(function(n){if(n.nodeType===3)o+=n.nodeValue;else if(n.nodeName==="BR")o+="\n";else{var q=r2t(n),bd=/^(B|STRONG)$/.test(n.nodeName)||/bold|^[6-9]00$/.test((n.style&&n.style.fontWeight)||""),bl=/^(DIV|P)$/.test(n.nodeName);if(bd&&q.trim())q=q.replace(/^(\s*)([\s\S]*?)(\s*)$/,"$1**$2**$3");o+=(bl&&o&&!/\n$/.test(o)?"\n":"")+q}});return o}
 function fd(v){var m=/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d:\d\d))?$/.exec(v);return m?m[3]+"/"+m[2]+"/"+m[1]+(m[4]?" à "+m[4]:""):(typeof v==="string"?v.replace(/\*\*/g,""):v)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function cof(id){return CATS.filter(function(c){return c.id===id})[0]||SUB.filter(function(c){return c.id===id})[0]}
@@ -1156,7 +1158,7 @@ function openForm(id,g0,pre){
     if(ty==="ap"||ty==="apd"){h+='<div class="ap" style="display:'+(it.rub==="Appareils électriques"?"block":"none")+'"><label>'+f[1]+'</label><input data-k="'+k+'" type="'+(ty==="apd"?"date":"text")+'" value="'+esc(v)+'"></div>';return}
     if(c.id==="tailles"&&ty==="member"&&tmem&&tmem!=="__other"){h+='<input type="hidden" data-k="membre" value="'+esc(it.membre||tmem)+'">';return}
     h+=ty==="ms"?'<div class="ms" style="display:'+(it.article==="Mensurations"?"block":"none")+'"><label>'+f[1]+'</label>':'<label>'+f[1]+'</label>';
-    if(c.custom&&(k==="note"||k==="detail"))h+='<button type="button" class="btn g sm" data-a="bold" data-v="'+k+'" style="font-weight:900;margin:0 0 6px">B&nbsp; Gras</button>';
+    if(c.custom&&(k==="note"||k==="detail")){h+='<div class="rte" contenteditable="true" data-rich="1" data-k="'+k+'">'+t2r(v)+'</div><button type="button" class="btn g sm" data-a="bold" style="font-weight:900;margin:6px 0 0">B&nbsp; Gras</button><small class="sub" style="display:block;margin-top:4px">Sélectionnez des mots puis touchez « Gras » (touchez à nouveau pour l’enlever).</small>';return}
     if(ty==="ms")h+='<input data-k="'+k+'" type="number" step="any" inputmode="decimal" value="'+esc(v)+'"></div>';
     else if(ty.indexOf("pick:")===0){var po=ty.slice(5).split(",");h+='<select class="nw" data-p="Nouvelle rubrique ?" data-k="'+k+'">'+opts(po.concat(vals(c,k).filter(function(g){return po.indexOf(g)<0})),v,"➕ Nouvelle rubrique…")+'</select>'}
     else if(ty==="who")h+='<select class="nw" data-who="1" data-p="Prénom de la personne ?" data-k="'+k+'">'+opts(people(c.id).concat(vals(c,k).filter(function(g){return people(c.id).indexOf(g)<0})),v,"➕ Autre personne…")+'</select>';
@@ -1214,7 +1216,7 @@ document.addEventListener("click",function(e){
   else if(a==="cyds"){list("cycle").unshift({id:String(Date.now()),qui:cq,debut:v,fin:"",note:""});save();closeForm();rr()}
   else if(a==="cyde"){var cyp=cyStats(cq).L.filter(function(x){return x.debut<=v}).pop();if(cyp){cyp.fin=v;save()}closeForm();rr()}
   else if(a==="gopen"){rcv=null;var gq1=v.split("|"),gc1=cof(gq1[0]);if(!gc1)return;var gx1=list(gq1[0]).filter(function(x){return x.id===gq1[1]})[0];gsel=gx1&&gc1.g?(gx1[gc1.g]||"Autres"):null;tab="home";cat=gq1[0];q="";tmem=null;mtab="tailles";gp=null;jg=null;jp=null;ordc=false;if(cat==="tailles"&&gx1)tmem=S.members.indexOf(gx1.membre)>-1?gx1.membre:"__other";if(cat==="cadeaux"&&gx1&&gx1.pour)gp=gx1.pour;if(gx1&&hasDet(cat))rcv=gx1.id;render();if(gx1&&!hasDet(cat))openForm(gx1.id)}
-  else if(a==="bold"){var bt=document.querySelector('[data-k="'+v+'"]');if(bt){var b0=bt.selectionStart,b1=bt.selectionEnd,bv=bt.value;if(b0===b1){alert("Sélectionnez d’abord le texte à mettre en gras, puis touchez « Gras ».");return}if(bv.slice(b0-2,b0)==="**"&&bv.slice(b1,b1+2)==="**"){bt.value=bv.slice(0,b0-2)+bv.slice(b0,b1)+bv.slice(b1+2);bt.setSelectionRange(b0-2,b1-2)}else if(/^\*\*[\s\S]*\*\*$/.test(bv.slice(b0,b1))&&b1-b0>4){bt.value=bv.slice(0,b0)+bv.slice(b0+2,b1-2)+bv.slice(b1);bt.setSelectionRange(b0,b1-4)}else{bt.value=bv.slice(0,b0)+"**"+bv.slice(b0,b1)+"**"+bv.slice(b1);bt.setSelectionRange(b0+2,b1+2)}bt.focus()}}
+  else if(a==="bold"){var sl=getSelection(),an=sl&&sl.anchorNode&&(sl.anchorNode.nodeType===1?sl.anchorNode:sl.anchorNode.parentNode);if(an&&an.closest&&an.closest(".rte"))document.execCommand("bold");else alert("Touchez d’abord dans le texte et sélectionnez les mots à mettre en gras.")}
   else if(a==="mfait"){var mx=list("menage").filter(function(y){return y.id===v})[0];if(mx){mx.dernier=today();save();closeForm();rr()}}
   else if(a==="remall"){S.remAll=!S.remAll;save();rr()}
   else if(a==="remo"){var rr0=REM[+v];if(!rr0)return;$("#sheet").innerHTML='<h1 style="font-size:22px">'+esc(rr0.t)+'</h1><p class="sub">'+lab(rr0.n)+'</p><div class="row" style="flex-direction:column"><button class="btn" data-a="remsn" data-v="'+v+'">🔔 Me le rappeler demain</button>'+(rr0.c==="menage"?'<button class="btn" data-a="mfait" data-v="'+rr0.x+'">✓ Fait aujourd’hui</button>':"")+(rr0.c&&cof(rr0.c)?'<button class="btn g" data-a="remop" data-v="'+v+'">Ouvrir la fiche</button>':'')+'<button class="btn d" data-a="remdel" data-v="'+v+'">Supprimer ce rappel</button><button class="btn g" data-a="close">Fermer</button></div>';$("#modal").className="open"}
@@ -1308,7 +1310,7 @@ document.addEventListener("click",function(e){
   else if(a==="close")closeForm();
   else if(a==="save"||a==="saveadd"){
     var c=cof(cat),o={id:v||String(Date.now())};
-    document.querySelectorAll("#sheet [data-k]").forEach(function(i){o[i.dataset.k]=i.value.trim()});var fs0=$("#fsel");if(fs0){o.fait=fs0.value==="oui"?"1":"";o.nock=fs0.value==="sans"?"1":""}else if(v){var pv=list(c.id).filter(function(x){return x.id===v})[0];if(pv){o.fait=pv.fait||"";o.nock=pv.nock||""}}
+    document.querySelectorAll("#sheet [data-k]").forEach(function(i){o[i.dataset.k]=(i.dataset.rich?r2t(i):i.value).trim()});var fs0=$("#fsel");if(fs0){o.fait=fs0.value==="oui"?"1":"";o.nock=fs0.value==="sans"?"1":""}else if(v){var pv=list(c.id).filter(function(x){return x.id===v})[0];if(pv){o.fait=pv.fait||"";o.nock=pv.nock||""}}
     if(typeof o.hist==="string"){try{o.hist=JSON.parse(o.hist||"[]")}catch(e){o.hist=[]}}
     if(!o[c.t]){alert("Merci de renseigner le premier champ.");return}
     var l=list(c.id);

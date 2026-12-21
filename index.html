@@ -528,7 +528,7 @@ var SUB=[
 {id:"cou_mes",par:"couture",i:"📏",n:"Mesures",ex:"",t:"nom",s:[],f:[]},
 {id:"cou_ref",par:"couture",i:"📌",n:"Aide-mémoire",ex:"",t:"nom",s:[],f:[]}
 ];
-var VER="1.51.3";
+var VER="1.52.0";
 var S=load(),tab="home",cat=null,q="",ord=false,openG={},newPh="",tmem=null,mtab="tailles",ordc=false,gp=null,gtab="offerts",jg=null,jp=null,stab="donnees",sacc={};
 (S.data.cadeaux||[]).forEach(function(x){if(x.fait&&!x.statut)x.statut="Acheté"});
 if(!S.zdone){S.zdone=1;Object.keys(S.minfo).forEach(function(k){if(k.trim().toLowerCase()==="zita")S.minfo[k].nc=1});save()}
@@ -575,7 +575,7 @@ function save(){S._t=Date.now();var s;try{s=JSON.stringify(S)}catch(e){return}va
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){clearTimeout(idbTimer);flushDB()}});window.addEventListener("pagehide",function(){clearTimeout(idbTimer);flushDB()});
 function $(s){return document.querySelector(s)}
 function t2r(t){return esc(t||"").replace(/\*\*([^*]+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
-function r2t(el){var o="";el.childNodes.forEach(function(n){if(n.nodeType===3)o+=n.nodeValue;else if(n.nodeName==="BR")o+="\n";else{var q=r2t(n),bd=/^(B|STRONG)$/.test(n.nodeName)||/bold|^[6-9]00$/.test((n.style&&n.style.fontWeight)||""),bl=/^(DIV|P)$/.test(n.nodeName);if(bd&&q.trim())q=q.replace(/^(\s*)([\s\S]*?)(\s*)$/,"$1**$2**$3");o+=(bl&&o&&!/\n$/.test(o)?"\n":"")+q}});return o}
+function r2t(el){var o="";el.childNodes.forEach(function(n){if(n.nodeType===3)o+=n.nodeValue;else if(n.nodeName==="BR")o+="\n";else{var q=r2t(n),fw=(n.style&&n.style.fontWeight)||"",bd=/normal|^[1-5]00$/.test(fw)?false:(/^(B|STRONG)$/.test(n.nodeName)||/bold|^[6-9]00$/.test(fw)),bl=/^(DIV|P|LI|H[1-6]|TR|UL|OL)$/.test(n.nodeName);if(bd&&q.trim())q=q.replace(/^(\s*)([\s\S]*?)(\s*)$/,"$1**$2**$3");o+=(bl&&o&&!/\n$/.test(o)?"\n":"")+q}});return o}
 function fd(v){var m=/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d:\d\d))?$/.exec(v);return m?m[3]+"/"+m[2]+"/"+m[1]+(m[4]?" à "+m[4]:""):(typeof v==="string"?v.replace(/\*\*/g,""):v)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function cof(id){return CATS.filter(function(c){return c.id===id})[0]||SUB.filter(function(c){return c.id===id})[0]}
@@ -1085,7 +1085,7 @@ function gameHTML(g,P,back){
   h+=ttlHTML(g)+'<h2>Records</h2>'+recHTML2(g);if(st.length)h+='<h2>Classement</h2>'+lbHTML(st,g);
   if(enc.length)h+='<h2>En cours</h2>'+enc.map(partyRow).join("");
   h+='<details class="how"><summary>Historique'+(fin.length?' ('+fin.length+')':'')+'</summary><div class="hb">'+(fin.length?fin.map(partyRow).join(""):'<p class="sub">Aucune partie terminée pour ce jeu.</p>')+'</div></details>';
-  if(g.note&&String(g.note).trim())h+='<details class="how"><summary>Règles du jeu</summary><div class="hb"><div style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:15px">'+esc(g.note)+'</div></div></details>';
+  if(g.note&&String(g.note).trim())h+='<details class="how"><summary>Règles du jeu</summary><div class="hb"><div style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:15px">'+t2r(String(g.note))+'</div></div></details>';
   h+=howHTML(g);
   return h}
 function jeuxHTML(c){
@@ -1173,7 +1173,7 @@ function openForm(id,g0,pre){
     if(ty==="ap"||ty==="apd"){h+='<div class="ap" style="display:'+(it.rub==="Appareils électriques"?"block":"none")+'"><label>'+f[1]+'</label><input data-k="'+k+'" type="'+(ty==="apd"?"date":"text")+'" value="'+esc(v)+'"></div>';return}
     if(c.id==="tailles"&&ty==="member"&&tmem&&tmem!=="__other"){h+='<input type="hidden" data-k="membre" value="'+esc(it.membre||tmem)+'">';return}
     h+=ty==="ms"?'<div class="ms" style="display:'+(it.article==="Mensurations"?"block":"none")+'"><label>'+f[1]+'</label>':'<label>'+f[1]+'</label>';
-    if(c.custom&&(k==="note"||k==="detail")){h+='<div class="rte" contenteditable="true" data-rich="1" data-k="'+k+'">'+t2r(v)+'</div><button type="button" class="btn g sm" data-a="bold" style="font-weight:900;margin:6px 0 0">B&nbsp; Gras</button><small class="sub" style="display:block;margin-top:4px">Sélectionnez des mots puis touchez « Gras » (touchez à nouveau pour l’enlever).</small>';return}
+    if((c.custom&&(k==="note"||k==="detail"))||(c.id==="jeux"&&k==="note")){h+='<div class="rte" contenteditable="true" data-rich="1" data-k="'+k+'">'+t2r(v)+'</div><button type="button" class="btn g sm" data-a="bold" style="font-weight:900;margin:6px 0 0">B&nbsp; Gras</button><small class="sub" style="display:block;margin-top:4px">Sélectionnez des mots puis touchez « Gras » (touchez à nouveau pour l’enlever).</small>';return}
     if(ty==="ms")h+='<input data-k="'+k+'" type="number" step="any" inputmode="decimal" value="'+esc(v)+'"></div>';
     else if(ty.indexOf("pick:")===0){var po=ty.slice(5).split(",");h+='<select class="nw" data-p="Nouvelle rubrique ?" data-k="'+k+'">'+opts(po.concat(vals(c,k).filter(function(g){return po.indexOf(g)<0})),v,"➕ Nouvelle rubrique…")+'</select>'}
     else if(ty==="who")h+='<select class="nw" data-who="1" data-p="Prénom de la personne ?" data-k="'+k+'">'+opts(people(c.id).concat(vals(c,k).filter(function(g){return people(c.id).indexOf(g)<0})),v,"➕ Autre personne…")+'</select>';
@@ -1487,5 +1487,5 @@ setTimeout(boot,1500);
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 document.addEventListener("input",function(e){if(e.target.id!=="isz")return;S.isz=+e.target.value;var l=$("#iszv");if(l)l.textContent=S.isz+" %";save()});
 </script>
-<script>document.addEventListener("mousedown",function(e){if(e.target.closest&&e.target.closest("[data-a=bold]"))e.preventDefault()});</script></body>
+<script>document.addEventListener("mousedown",function(e){if(e.target.closest&&e.target.closest("[data-a=bold]"))e.preventDefault()});</script><script>document.addEventListener("paste",function(e){var t=e.target&&e.target.closest&&e.target.closest(".rte");if(!t)return;var d=e.clipboardData;if(!d)return;var h=d.getData("text/html");e.preventDefault();var x;if(h){var doc=new DOMParser().parseFromString(h,"text/html");x=r2t(doc.body)}else x=d.getData("text/plain");x=x.replace(/\r/g,"").replace(/\u00a0/g," ");document.execCommand("insertHTML",false,t2r(x))});</script></body>
 </html>
